@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Value — Klantproces</title>
+<style>
+  @font-face {
+    font-family: 'Ubuntu';
+    src: local('Ubuntu');
+  }
+  :root{
+    --dark: #26215C;
+    --purple: #534AB7;
+    --magenta: #C0357A;
+    --bg: #F7F6FB;
+    --card: #FFFFFF;
+    --ink: #201C3F;
+    --muted: #6b6690;
+  }
+  * { box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    font-family: 'Open Sans', Arial, sans-serif;
+    color: var(--ink);
+    padding: 40px 24px 80px;
+  }
+  h1{
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 700;
+    color: var(--dark);
+    font-size: 28px;
+    margin: 0 0 4px;
+    text-align:center;
+  }
+  .sub{
+    text-align:center;
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 40px;
+  }
+  .flow{
+    display:flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .step{
+    background: var(--card);
+    border: 1px solid #E4E1F2;
+    border-radius: 10px;
+    width: 150px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    position: relative;
+  }
+  .step:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(38,33,92,0.12);
+    border-color: var(--purple);
+  }
+  .num{
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+    width: 26px; height: 26px;
+    line-height: 26px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+  }
+  .label{
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .arrow{
+    align-self:center;
+    color: var(--purple);
+    font-size: 20px;
+    padding: 0 6px;
+    opacity: .6;
+  }
+  .view{ display:none; max-width: 900px; margin: 0 auto; }
+  .view.show{ display:block; }
+  .back{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:none;
+    color: var(--purple);
+    font-family:'Ubuntu', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    cursor:pointer;
+    padding: 0 0 24px;
+  }
+  .back:hover{ color: var(--magenta); }
+  .breadcrumb{
+    text-align:center;
+    font-family:'Ubuntu', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .breadcrumb b{ color: var(--purple); }
+  .detail-card{
+    background: var(--card);
+    border-left: 4px solid var(--magenta);
+    border-radius: 8px;
+    padding: 28px 30px;
+    box-shadow: 0 4px 16px rgba(38,33,92,0.08);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .detail-eyebrow{
+    font-family:'Ubuntu', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin: 0 0 6px;
+  }
+  .detail-card h2{
+    font-family:'Ubuntu', sans-serif;
+    color: var(--dark);
+    font-size: 22px;
+    margin: 0 0 10px;
+  }
+  .detail-card p{
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .substeps{
+    list-style:none;
+    margin: 20px 0 0;
+    padding: 0;
+    counter-reset: sub;
+  }
+  .substeps li{
+    counter-increment: sub;
+    display:flex;
+    align-items:flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid #ECE9F7;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .substeps li:first-child{ border-top:none; }
+  .substeps li::before{
+    content: counter(sub);
+    flex: 0 0 auto;
+    width: 20px; height: 20px;
+    line-height: 20px;
+    text-align:center;
+    font-family:'Ubuntu', sans-serif;
+    font-size: 11px;
+    font-weight:700;
+    color:#fff;
+    background: var(--purple);
+    border-radius: 50%;
+  }
+  .substeps b{
+    font-family:'Ubuntu', sans-serif;
+    font-weight:600;
+    color: var(--dark);
+  }
+  .choice-title{
+    text-align:center;
+    font-family:'Ubuntu', sans-serif;
+    font-weight:600;
+    color: var(--dark);
+    font-size: 15px;
+    margin: 32px 0 16px;
+  }
+  .choices{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 14px;
+    justify-content:center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .choice{
+    background: var(--card);
+    border: 1px solid #E4E1F2;
+    border-radius: 10px;
+    padding: 16px 22px;
+    cursor:pointer;
+    font-family:'Ubuntu', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--dark);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .choice:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(38,33,92,0.12);
+    border-color: var(--magenta);
+    color: var(--magenta);
+  }
+  .placeholder{
+    text-align:center;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 14px;
+    padding: 40px 0;
+  }
+  .hint{
+    text-align:center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 30px;
+    font-style: italic;
+  }
+  @media (max-width: 900px){
+    .flow{ flex-direction:column; align-items:center; }
+    .arrow{ transform: rotate(90deg); padding: 4px 0; }
+    .step{ width: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Van kennismaking tot beheer</h1>
+<p class="sub">One Value klantproces — globaal overzicht</p>
+
+<!-- VIEW: start (alleen Kennismaking) -->
+<div class="view show" id="view-start">
+  <div class="flow">
+    <div class="step" id="start-step"><div class="num" style="background:#26215C">1</div><div class="label">Kennismaking</div></div>
+  </div>
+  <p class="hint">Klik op Kennismaking om te starten.</p>
+</div>
+
+<!-- VIEW: kennismaking detail + categoriekeuze -->
+<div class="view" id="view-kennismaking">
+  <button class="back" id="back-to-start">← Terug naar overzicht</button>
+  <div class="detail-card">
+    <p class="detail-eyebrow">Stap 1</p>
+    <h2 id="kn-title"></h2>
+    <p id="kn-text"></p>
+    <ul class="substeps" id="kn-substeps"></ul>
+  </div>
+  <p class="choice-title">Kies het vervolgtraject</p>
+  <div class="choices" id="category-choices"></div>
+</div>
+
+<!-- VIEW: categorie-flow -->
+<div class="view" id="view-category">
+  <button class="back" id="back-to-kennismaking">← Terug naar Kennismaking</button>
+  <p class="breadcrumb">Kennismaking → <b id="cat-breadcrumb"></b></p>
+  <div class="flow" id="cat-flow"></div>
+  <div class="placeholder" id="cat-placeholder" style="display:none;">Dit traject wordt nog uitgewerkt.</div>
+</div>
+
+<!-- VIEW: stap-detail binnen categorie -->
+<div class="view" id="view-step">
+  <button class="back" id="back-to-category">← Terug naar traject</button>
+  <div class="detail-card">
+    <p class="detail-eyebrow" id="step-eyebrow"></p>
+    <h2 id="step-title"></h2>
+    <p id="step-text"></p>
+    <ul class="substeps" id="step-substeps"></ul>
+  </div>
+</div>
+
+<script>
+const kennismaking = {
+  title: "Kennismaking",
+  text: "Doel: bepalen welke dienst de klant afneemt en welke scope daarbij van toepassing is.",
+  sub: [
+    { t: "Lead binnenkomst", d: "Via referral, website, netwerk of outbound." },
+    { t: "Kennismakingsgesprek", d: "Situatie en behoefte van de klant verkennen." },
+    { t: "Vastleggen in One Value Hub", d: "Uitkomst van het gesprek documenteren." },
+    { t: "Lead registreren", d: "Bij reële kans op business: vastleggen als lead." },
+    { t: "Vervolgstap bepalen", d: "Doorverwijzen naar het juiste traject: AFAS, Flow of Overig." }
+  ]
+};
+
+const categories = {
+  afas: { label: "AFAS", steps: [
+    { title: "Intake & scope", text: "Vastleggen wat de klant wil, welke scope van toepassing is en wat het gewenste eindresultaat is." },
+    { title: "Vooronderzoek", text: "Verkennen van de technische en organisatorische haalbaarheid voordat de offerte wordt opgesteld." },
+    { title: "Offerte & contractafspraken", text: "Projectofferte opstellen, inclusief verwerkersovereenkomst en NDA vanwege de gevoelige informatie." },
+    { title: "Projectplan", text: "Taken, doorlooptijd, mijlpalen en rapportagemomenten vastleggen." },
+    { title: "Uitvoering", text: "Optimalisatie of samenvoeging van instanties stapsgewijs uitvoeren volgens het projectplan." },
+    { title: "Rapportage & voortgang", text: "Periodieke rapportage aan de klant gedurende het traject." },
+    { title: "Oplevering & nazorg", text: "Formele afronding van het traject en overdracht naar beheer." }
+  ] },
+  flow: { label: "Flow", steps: [
+    { title: "Intake & scope", text: "Vastleggen wat de klant wil, welke scope van toepassing is en wat het gewenste eindresultaat is." },
+    { title: "Vooronderzoek", text: "Verkennen van de technische en organisatorische haalbaarheid voordat de offerte wordt opgesteld." },
+    { title: "Offerte & contractafspraken", text: "Raamovereenkomst + offerte opgesteld conform NLdigital Voorwaarden 2025.", sub: [
+        { t: "Scope formuleren", d: "Wat wil de klant en wat wil hij bereiken — nadruk op wat het hem oplevert." },
+        { t: "Complexiteit bepalen", d: "Simpele integratie of complex traject; bij complexiteit extra tijd reserveren voor R&D." },
+        { t: "Verwerkersrol & gevoelige data bepalen", d: "Zijn we verwerker en krijgen we toegang tot gevoelige data." },
+        { t: "Verwerkersovereenkomst & NDA", d: "Opstellen indien we verwerker zijn en/of toegang krijgen tot gevoelige data." },
+        { t: "Raamovereenkomst opstellen", d: "Indien er nog geen raamovereenkomst met de klant is." },
+        { t: "Offerte opstellen", d: "Conform NLdigital Voorwaarden 2025." },
+        { t: "Vier-ogen controle", d: "Alle documenten laten controleren voordat ze verder gaan." },
+        { t: "Interne goedkeuring", d: "Akkoord op de offerte kan alleen worden gegeven door René en Marco." },
+        { t: "Versturen & presenteren", d: "Offerte delen en toelichten bij de klant." },
+        { t: "Ondertekening", d: "Offerte en overige documenten door de klant laten ondertekenen." }
+    ] },
+    { title: "Procesanalyse", text: "PA-document: huidige situatie en knelpunten in kaart (PA-x.x).", sub: [
+        { t: "Kick-off met klant", d: "Doel, scope en planning van de analyse afstemmen." },
+        { t: "Deskresearch", d: "Bestaande documentatie en processen bestuderen." },
+        { t: "Interviews & werksessies", d: "Ophalen input bij stakeholders en gebruikers." },
+        { t: "AS-IS in kaart brengen", d: "Huidige processen en knelpunten vastleggen." },
+        { t: "Verbeterkansen identificeren", d: "Koppelen van knelpunten aan mogelijke richtingen." },
+        { t: "PA-document opstellen", d: "Bevindingen en verbeterkansen vastleggen in het PA-document." },
+        { t: "Validatie met klant", d: "Terugkoppelen en laten bevestigen door de klant." },
+        { t: "Vrijgave", d: "PA vormt de basis voor het Functioneel Ontwerp." }
+    ] },
+    { title: "Functioneel Ontwerp", text: "FO-document: gewenste oplossing functioneel uitgewerkt (FO-x.x.x).", sub: [
+        { t: "Vertalen PA naar eisen", d: "Knelpunten omzetten naar functionele requirements." },
+        { t: "Oplossingsrichting bepalen", d: "Keuze voor aanpak die het beste aansluit." },
+        { t: "Functionaliteiten uitwerken", d: "Detaillering conform ID-conventie (FO-x.x.x)." },
+        { t: "Afstemmen met gebruikers", d: "Toetsen of het ontwerp aansluit bij de praktijk." },
+        { t: "Interne review", d: "Kwaliteitscontrole voordat het naar de klant gaat." },
+        { t: "Presenteren aan klant", d: "FO toelichten en bespreken." },
+        { t: "Akkoord & vrijgave", d: "FO vormt de basis voor het Technisch Ontwerp." }
+    ] },
+    { title: "Technisch Ontwerp", text: "TO-document: technische vertaling van het functioneel ontwerp.", sub: [
+        { t: "Technische vertaling FO", d: "Functionele eisen omzetten naar technische specificaties." },
+        { t: "Architectuurkeuzes", d: "Platform, integraties en beveiligingsaanpak bepalen." },
+        { t: "Data- & koppelingsontwerp", d: "Datastromen en interfaces uitwerken." },
+        { t: "TO-document opstellen", d: "Vastleggen van de technische uitwerking." },
+        { t: "Interne technische review", d: "Controle op haalbaarheid en kwaliteit." },
+        { t: "Afstemming met klant/IT", d: "Technische randvoorwaarden aan klantzijde checken." },
+        { t: "Vrijgave", d: "TO vormt de basis voor bouw en implementatie." }
+    ] },
+    { title: "Bouw & Implementatie", text: "Realisatie conform TO, inclusief gebruikersacceptatietest volgens het TO/UAT-protocol.", sub: [
+        { t: "Planning & taakverdeling", d: "Sprints of werkpakketten indelen." },
+        { t: "Ontwikkeling / configuratie", d: "Realisatie van de oplossing conform TO." },
+        { t: "Interne kwaliteitscontrole", d: "Testen en reviewen tijdens de bouw." },
+        { t: "UAT-protocol opstellen", d: "Testscenario's en acceptatiecriteria vastleggen." },
+        { t: "Gebruikersacceptatietest", d: "Klant test de oplossing volgens het UAT-protocol." },
+        { t: "Bevindingen verwerken", d: "Aanpassingen naar aanleiding van de UAT." },
+        { t: "Go/no-go oplevering", d: "Besluit of de oplossing gereed is voor oplevering." }
+    ] },
+    { title: "Oplevering", text: "Formele oplevering en overdracht aan de klant.", sub: [
+        { t: "Definitieve controle", d: "Laatste check voordat wordt opgeleverd." },
+        { t: "Flow & werking documenteren", d: "Vastleggen van de definitieve technische en functionele werking." },
+        { t: "Documentatie overdragen", d: "PA, FO, TO en overige stukken bundelen voor de klant." },
+        { t: "Training / instructie", d: "Gebruikers wegwijs maken in de oplossing." },
+        { t: "Formele oplevering", d: "Ondertekening van de opleververklaring." },
+        { t: "Overdracht naar beheer", d: "Intern overdragen aan het beheerteam." }
+    ] },
+    { title: "Nazorg & Beheer", text: "SLA-gedreven beheer, support en doorontwikkeling.", sub: [
+        { t: "SLA activeren", d: "Afspraken over responstijden en beschikbaarheid ingaan." },
+        { t: "Support inrichten", d: "Servicedesk/contactpunt voor de klant beschikbaar stellen." },
+        { t: "Monitoring & evaluatie", d: "Periodiek beoordelen of de oplossing blijft aansluiten." },
+        { t: "Doorontwikkeling", d: "Change requests en verbeteringen oppakken." },
+        { t: "Contractreview", d: "SLA en raamovereenkomst periodiek herzien of verlengen." }
+    ] }
+  ] },
+  overig: { label: "Overig", steps: [
+    { title: "Intake & scope", text: "Vastleggen wat de klant wil, welke scope van toepassing is en wat het gewenste eindresultaat is." },
+    { title: "Vooronderzoek", text: "Verkennen van de technische en organisatorische haalbaarheid voordat de offerte wordt opgesteld." },
+    { title: "Offerte & contractafspraken", text: "Offerte opstellen; NDA en verwerkersovereenkomst indien van toepassing." },
+    { title: "Uitvoering", text: "Werkzaamheden uitvoeren conform de offerte." },
+    { title: "Oplevering", text: "Afronding van de werkzaamheden en overdracht aan de klant." }
+  ] }
+};
+
+const colors = ["#26215C","#3A3374","#4E438C","#534AB7","#7457A8","#95459A","#A73E8C","#C0357A"];
+let currentCategory = null;
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  window.scrollTo(0,0);
+}
+
+// START
+document.getElementById('start-step').addEventListener('click', () => {
+  document.getElementById('kn-title').textContent = kennismaking.title;
+  document.getElementById('kn-text').textContent = kennismaking.text;
+  const subEl = document.getElementById('kn-substeps');
+  subEl.innerHTML = '';
+  kennismaking.sub.forEach(s => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span><b>${s.t}</b> — ${s.d}</span>`;
+    subEl.appendChild(li);
+  });
+  showView('view-kennismaking');
+});
+
+// KENNISMAKING -> categoriekeuze
+const choicesEl = document.getElementById('category-choices');
+Object.keys(categories).forEach(key => {
+  const btn = document.createElement('div');
+  btn.className = 'choice';
+  btn.textContent = categories[key].label;
+  btn.addEventListener('click', () => showCategory(key));
+  choicesEl.appendChild(btn);
+});
+
+document.getElementById('back-to-start').addEventListener('click', () => showView('view-start'));
+
+function showCategory(key){
+  currentCategory = key;
+  const cat = categories[key];
+  document.getElementById('cat-breadcrumb').textContent = cat.label;
+
+  const flowEl = document.getElementById('cat-flow');
+  const placeholder = document.getElementById('cat-placeholder');
+  flowEl.innerHTML = '';
+
+  if (cat.steps.length === 0) {
+    flowEl.style.display = 'none';
+    placeholder.style.display = 'block';
+  } else {
+    flowEl.style.display = 'flex';
+    placeholder.style.display = 'none';
+    cat.steps.forEach((s, i) => {
+      const step = document.createElement('div');
+      step.className = 'step';
+      step.innerHTML = `<div class="num" style="background:${colors[i % colors.length]}">${i+1}</div><div class="label">${s.title}</div>`;
+      step.addEventListener('click', () => showStepDetail(key, i));
+      flowEl.appendChild(step);
+
+      if (i < cat.steps.length - 1) {
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        arrow.textContent = '→';
+        flowEl.appendChild(arrow);
+      }
+    });
+  }
+  showView('view-category');
+}
+
+document.getElementById('back-to-kennismaking').addEventListener('click', () => showView('view-kennismaking'));
+
+function showStepDetail(key, i){
+  const cat = categories[key];
+  const s = cat.steps[i];
+  document.getElementById('step-eyebrow').textContent = `${cat.label} — stap ${i+1} van ${cat.steps.length}`;
+  document.getElementById('step-title').textContent = s.title;
+  document.getElementById('step-text').textContent = s.text;
+  const subEl = document.getElementById('step-substeps');
+  subEl.innerHTML = '';
+  if (s.sub) {
+    s.sub.forEach(sub => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span><b>${sub.t}</b> — ${sub.d}</span>`;
+      subEl.appendChild(li);
+    });
+  }
+  showView('view-step');
+}
+
+document.getElementById('back-to-category').addEventListener('click', () => showCategory(currentCategory));
+</script>
+
+</body>
+</html>
